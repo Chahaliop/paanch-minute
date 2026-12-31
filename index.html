@@ -235,7 +235,7 @@ window.yardEntry=(()=>{
   const cover=document.getElementById('opening'),video=document.getElementById('intro');
   const films={wide:'art/film/intro.mp4',tall:'art/film/intro-tall.mp4'};
   const endings={wide:'art/film/outro.mp4',tall:'art/film/outro-tall.mp4'};
-  let skipped=false,phase='poster',startGame=null,openAudio=null,context=null,done=null,watch=0,serial=0;
+  let skipped=false,phase='poster',startGame=null,openAudio=null,context=null,done=null,watch=0,serial=0,held=0;
   const source=list=>list[innerHeight>innerWidth?'tall':'wide'];
   const switcher=document.getElementById('soundSwitch'),setting='pm-sound-off';
   let muted=false;
@@ -261,19 +261,19 @@ window.yardEntry=(()=>{
   },true);
   // Fetch just the active aspect ratio. Keep the direct file available
   // for an immediate play gesture and use the complete blob on iOS.
-  const urls=new Map(),pending=new Set();
+  const urls=new Map(),pending=new Map();
   const resolved=src=>urls.get(src)||src;
   async function cache(src){
     if(location.protocol==='file:'||urls.has(src)||pending.has(src))return;
-    pending.add(src);
+    const stop=new AbortController();pending.set(src,stop);
     try{
-      const res=await fetch(src,{priority:'low'});
+      const res=await fetch(src,{priority:'low',signal:stop.signal});
       if(!res.ok||res.status===206)return;
       const blob=await res.blob();if(!blob.size)return;
       urls.set(src,URL.createObjectURL(blob.type==='video/mp4'?blob:blob.slice(0,blob.size,'video/mp4')));
     }catch{}finally{pending.delete(src)}
   }
-  function warm(){cache(source(films));cache(source(endings))}
+  function warm(){cache(source(phase==='play'?endings:films))}
   const picture=document.getElementById('poster');
   Promise.resolve(picture.decode?.()).catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(warm)));
   window.addEventListener('orientationchange',()=>setTimeout(warm,220));
@@ -282,7 +282,7 @@ window.yardEntry=(()=>{
   const enter=()=>{
     if(phase!=='ready'||!startGame)return;
     window.removeEventListener('pointerup',input,true);
-    phase='play';cover.hidden=true;startGame(skipped);
+    phase='play';cover.hidden=true;setTimeout(warm,9000);startGame(skipped);
   };
   function finish(){
     if(!showing())return;
@@ -298,8 +298,9 @@ window.yardEntry=(()=>{
     }else enter();
   }
   function use(src){
-    src=resolved(src);if(video.getAttribute('src')===src)return;
-    video.preload='auto';video.src=src;video.load();
+    const file=resolved(src);if(video.getAttribute('src')===file)return;
+    if(file===src)pending.get(src)?.abort();
+    video.preload='auto';video.src=file;video.load();
   }
   function play(){
     const ticket=serial;
@@ -314,14 +315,16 @@ window.yardEntry=(()=>{
     use(src);
     if(video.error){finish();return}
     video.hidden=false;video.style.opacity='0';
-    let progress=-1;
+    let progress=-1;held=0;
     function arm(){
       clearTimeout(watch);
-      if(!document.hidden)watch=setTimeout(finish,4000);
+      if(!document.hidden)watch=setTimeout(()=>{
+        if(!last&&video.networkState===2&&++held<(video.currentTime>0?8:3))arm();else finish();
+      },4000);
     }
     video.onended=video.onerror=finish;
     video.onplaying=()=>{cover.classList.add('running');video.style.opacity='1';arm()};
-    video.ontimeupdate=()=>{if(video.currentTime>progress){progress=video.currentTime;arm()}};
+    video.ontimeupdate=()=>{if(video.currentTime>progress){progress=video.currentTime;held=0;arm()}};
     arm();play();
   }
   function input(ev){
@@ -335,7 +338,7 @@ window.yardEntry=(()=>{
     // of each gesture, so the starting tap cannot also skip the film.
     const mouse=ev.pointerType==='mouse';
     if(ev.repeat||ev.isPrimary===false||ev.type==='pointerdown'&&!mouse||ev.type==='pointerup'&&mouse)return;
-    if(showing()){ev.preventDefault();if(phase==='film'&&video.currentTime<.8)return;finish();return}
+    if(showing()){ev.preventDefault();if(phase==='film'&&video.currentTime<.8&&!held)return;finish();return}
     if(phase!=='poster'||ev.metaKey||ev.ctrlKey||ev.altKey||ev.type==='pointerdown'&&ev.button!==0)return;
     ev.preventDefault();
     // Request playback synchronously, while this gesture is active.
