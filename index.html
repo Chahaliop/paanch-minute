@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c191e"><link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Lucky took your little brother to floor 50. Your punches lift the yard. Climb before the last light goes out.">
+<meta property="og:title" content="Paanch Minute">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Lucky took your little brother to floor 50. Your punches lift the yard. Climb before the last light goes out.">
+<meta property="og:image" content="https://chahaliop.github.io/paanch-minute/paanch-minute.jpg"><meta property="og:url" content="https://chahaliop.github.io/paanch-minute/">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://chahaliop.github.io/paanch-minute/paanch-minute.jpg">
+<link rel="preload" href="art/film/poster.jpg" media="(min-aspect-ratio:62/100)" as="image" fetchpriority="high">
+<link rel="preload" href="art/film/poster-tall.jpg" media="(max-aspect-ratio:6199/10000)" as="image" fetchpriority="high">
+<title>Paanch Minute</title>
+<style>
+@font-face{font-family:Khand;src:url(vendor/Khand-SemiBold.ttf) format('truetype');font-weight:600;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body,canvas{height:100%;width:100%;display:block;overflow:hidden;overscroll-behavior:none}
+body{background:#0c191e;color:#f5f0e3;font:600 1rem/1 Khand,sans-serif}
+#lives{display:none;position:fixed;pointer-events:none;top:env(safe-area-inset-top);left:50%;transform:translate3d(-50%,0,0);will-change:transform;contain:layout style;overflow:visible;z-index:3;font:600 16px/1 Khand,sans-serif;font-variant-numeric:tabular-nums}
+#lives.upright{top:max(54px,calc(env(safe-area-inset-top) + 8px))}
+#lives.shown{display:block}
+#lives text{stroke:#1a1a1a;stroke-linejoin:round;paint-order:stroke fill}
+#lives .critical{animation:lifeBeat .5s ease-in-out infinite}
+@keyframes lifeBeat{0%,56%,100%{transform:scale(1)}24%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#lives .critical{animation:none}}
+#tower{position:fixed;right:calc(env(safe-area-inset-right) + 19px);height:clamp(152px,35vh,325px);top:24%;background:linear-gradient(90deg,transparent 3px,#f5f0e3aa 3px 4px,transparent 4px),repeating-linear-gradient(0deg,#f5f0e39c 0 1px,transparent 1px 2%);width:7px;pointer-events:none;filter:drop-shadow(0 1px 2px #0a1119bc)}
+#tower::before{content:'';position:absolute;width:10px;height:11px;left:-1.5px;bottom:calc(100% + 4px);background:linear-gradient(90deg,#ffdb87 44%,#92612f 44% 56%,#ffdb87 56%);box-shadow:0 0 9px #ffbf57aa}
+#lift{position:absolute;left:-4px;bottom:0;width:15px;height:5px;background:#e0693a;transition:bottom .2s cubic-bezier(.16,.67,.34,1)}
+#buttons{display:none;position:fixed;align-items:end;gap:15px;right:calc(env(safe-area-inset-right) + 21px);bottom:calc(env(safe-area-inset-bottom) + clamp(24px,6.5vh,64px))}
+.touch #buttons{display:flex}
+button{display:grid;place-content:center;outline:none;width:clamp(70px,21vw,96px);aspect-ratio:1;border-radius:50%;border:1.6px solid #f5f0e3de;box-shadow:inset 0 0 0 3px #101a20a0,0 2px 8px #09111355;background:#16252ac2;color:inherit;font:600 27px/.92 Khand,sans-serif;letter-spacing:.015em;transition:transform .085s ease-out}
+button.down{scale:.92;background:#f5f0e3!important;color:#171717}
+@media(pointer:coarse){#buttons{display:flex}}
+#veil,#lowlight,#result{position:fixed;inset:0;pointer-events:none}
+#veil{display:none;background:black}
+#lowlight{opacity:0;background:linear-gradient(0deg,#000 0%,transparent 79%)}
+#dark{position:absolute;bottom:0;left:-1px;width:9px;background:#020409;box-shadow:0 -1px 2px #06182a}
+#best{position:absolute;left:-3px;width:13px;height:2px;background:#f5f0e3;display:none}
+#mouth{position:absolute;width:var(--diameter);height:calc(var(--diameter) * .27);border-radius:50%;background:radial-gradient(ellipse,#edfaff 0%,#a7ecff 32%,#477f9c 64%,transparent 70%);filter:drop-shadow(0 0 11px #70d7ff);transform:translate(-50%,-50%)}
+#result{display:none;align-items:center;justify-content:center;flex-direction:column;gap:4vh;background:linear-gradient(#04101a41,#03102090);text-shadow:0 1px 9px #030814}
+#result strong{font:600 min(33.333vh,60vw)/.86 Khand,sans-serif;letter-spacing:-.045em}
+#result button{width:auto;aspect-ratio:auto;font-size:27px;line-height:1;background:#f5f0e3;color:#14202d;border-radius:40px;padding:.51em 1.4em .37em;box-shadow:none;pointer-events:auto;cursor:pointer}
+body[data-mode]:not([data-mode="play"]) :is(#tower,#buttons){display:none}
+body[data-mode="blackout"] #veil,body[data-mode="retry"] #veil{display:block}
+body[data-mode="lost"] #result,body[data-mode="won"] #result{display:flex}
+body[data-mode="won"] strong{font-size:min(26vh,32vw)!important}
+body[data-mode="retry"] #mouth{display:none}
+@keyframes ready{50%{box-shadow:0 0 0 6px #fff6c92b,0 0 18px #ffe3be54;transform:scale(1.055)}}
+/* First paint is independent of WebGL, sound decoding and the film. */
+#opening,#intro,#poster{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+#opening{z-index:20;isolation:isolate;background:#08151b;cursor:pointer;text-align:left}
+#opening[hidden],#intro[hidden],#lesson[hidden]{display:none}
+#poster{object-fit:cover;object-position:50% 43%;z-index:-2}
+#opening .type{position:absolute;left:max(5.5vw,env(safe-area-inset-left));right:4vw;top:max(8%,calc(env(safe-area-inset-top) + 20px))}
+#opening h1{font:600 clamp(45px,min(8vw,15vh),170px)/.92 Khand,"Arial Narrow",sans-serif;color:#fff7e8;letter-spacing:-.037em;word-spacing:.036em}
+#opening p{font:500 clamp(15px,1.65vw,25px)/1.32 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.022em;max-width:52ch;text-wrap:balance;margin-top:.75em}
+#opening footer{position:absolute;left:max(5.5vw,env(safe-area-inset-left));right:max(5.5vw,env(safe-area-inset-right));bottom:max(5.5%,calc(env(safe-area-inset-bottom) + 17px));display:flex;align-items:center;justify-content:space-between;gap:1em;color:#f7f0e3;font:600 clamp(17px,1.53vw,24px)/1.08 Khand,sans-serif}
+#opening footer>span:last-child{color:#c5d5db}
+#opening .tap{display:none}
+#intro{background:#000;object-fit:cover;z-index:21;pointer-events:none}
+#opening.running{background:#000}
+#opening.running>*:not(video){visibility:hidden}
+#lesson{position:fixed;pointer-events:none;left:0;top:0;z-index:3;color:#fffaf0;letter-spacing:.014em;font:600 clamp(25px,4.5vh,46px)/.9 Khand,sans-serif;text-shadow:0 2px 2px #081117,0 0 12px #081117fa}
+@media (pointer:coarse){
+ #opening .tap{display:inline}#opening .click{display:none}
+ #buttons{display:flex}
+}
+@media(max-aspect-ratio:82/100){
+ #opening .type{top:max(11%,calc(env(safe-area-inset-top) + 20px))}
+ #opening h1{font-size:min(15.1vw,11vh);white-space:nowrap}
+ #opening p{font-size:clamp(16px,4.2vw,21px);max-width:29ch;line-height:1.34}
+ #poster{object-position:50% 50%}
+}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 #f8f5e890;scale:1}60%{box-shadow:0 0 0 11px #f8f5e800;scale:1.065}}
+@media(prefers-reduced-motion:reduce){body[data-hint] #buttons button{animation:none}}
+#cutin{position:fixed;pointer-events:none;left:-3%;top:0;z-index:5;transform-origin:50% 50%;will-change:transform;width:106%;height:25vh}
+#opening footer,#opening .type{text-shadow:0 1px 3px #00131e8c}
+#rivalLine{position:fixed;z-index:5;left:50%;top:22%;width:min(80vw,38em);transform:translate(-50%,-50%);pointer-events:none;color:#fff1d0;text-align:center;text-wrap:balance;font:600 clamp(21px,min(5.6vw,3.9vh),36px)/1.08 Khand,sans-serif;text-shadow:0 .055em .12em #08131f,0 0 .32em #02080d}
+#cutin[hidden],#words[hidden],#rivalLine[hidden]{display:none}
+@media(orientation:portrait){#cutin{height:16.6667vh}}
+body[data-mode="roof"][data-finish="ready"] #buttons{display:flex}
+body[data-mode="roof"] #away{display:none}
+body[data-mode="roof"] #hit{color:#141d26;background:#fff6e5;cursor:pointer;border-color:#fcf3e2;animation:breathe 1.05s ease-in-out infinite}
+body[data-mode="outro"] #veil,body[data-finish="black"] #veil{display:block;z-index:10}
+body[data-mode="outro"] #mouth,body[data-finish="black"] #mouth{display:none}
+#luckyTime,#chalk{display:none}
+body[data-mode="won"] #result{gap:0;background:#050e1a87}
+body[data-mode="won"] #luckyTime{display:block;color:#abe3ff;font:600 clamp(24px,min(7.5vw,5.7vh),47px)/1.1 Khand,sans-serif;white-space:pre;letter-spacing:.02em}
+body[data-mode="won"] #chalk{display:block;width:auto;height:auto;max-width:86vw;max-height:27vh;margin:1.6vh auto 5vh}
+body[data-mode="won"] #result strong{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+@media(prefers-reduced-motion:reduce){body[data-mode="roof"] #hit{animation:none}}
+#darkRise{position:fixed;inset:0;background:#020203;pointer-events:none;transform:translateY(100%);transition:transform .25s ease-out;clip-path:polygon(0 1%,4% .9%,7% 1.6%,14% .5%,13% 1%,19% .9%,23% 1.5%,32% .45%,36% 1.3%,43% .7%,46% .99%,51% 0,50% .8%,57% .42%,61% 1.2%,66% .4%,71% 1%,77% .45%,83% .8%,87% 0,86% .7%,90% 1%,94% .44%,100% .97%,100% 100%,0 100%)}
+body:not([data-mode="play"]) #darkRise{display:none}
+#riseBy{pointer-events:none}
+#result .loss{display:none}body[data-mode="lost"] #result{gap:1.8vh;background:#04081194}
+body[data-mode="lost"] #result .loss{display:block;font-size:clamp(20px,min(5.5vw,4vh),38px)}
+body[data-mode="lost"] #result strong{font-size:min(22vw,18vh);white-space:nowrap}
+#result #high{color:#aee2fc}#result #againHint{color:#c4c6ca}
+#poster{object-position:88% 50%}@media(max-aspect-ratio:6199/10000){#poster{object-position:50% 50%}}
+@media(pointer:coarse){#opening footer>span:last-child{text-align:right}}
+#tower{width:34px;background:#131924;right:calc(env(safe-area-inset-right) + 13px);height:clamp(175px,35vh,325px)}
+@media(pointer:coarse){#tower{width:22px}}
+#tower:before,#tower i{display:none!important}
+#tower canvas{width:100%;height:100%;overflow:visible}
+body[data-far]:not([data-far=""]) :is(#buttons,#tower,#words,#rivalLine,#lives,#lesson,#lowlight,#darkRise,#cutin,#mouth){display:none!important}
+body[data-far="loss"] #veil{opacity:var(--black,0);z-index:8}
+#lossEyes{display:none}body[data-mode="lost"] #lossEyes{display:block;width:min(100vw,80vh);aspect-ratio:3.2;background:url(art/faces/lucky-smile.jpg) center 85.714% / 100% 800% no-repeat;clip-path:polygon(0 6%,20% 1%,51% 4%,76% 0,100% 3%,100% 94%,87% 99%,43% 95%,20% 100%,0 94%)}
+body[data-mode="lost"] #result{background:#05070af7}
+body[data-mode="lost"] #result button{border-radius:0;color:#f5f0e3;background:none;border:none;border-bottom:3px solid #e0693a;padding:.32em .08em .12em;font-size:clamp(26px,5vh,46px)}
+@media(max-height:520px){body[data-mode="lost"] #result{gap:1vh}body[data-mode="lost"] #lossEyes{width:65vh}}
+#opening p{white-space:nowrap;max-width:none;font-size:clamp(14px,1.65vw,25px);letter-spacing:-.022em}
+.narrowBreak{display:none}
+@media(orientation:portrait),(max-width:580px){
+  #opening p{font-size:min(16px,4.95vw);line-height:1.34}
+  .narrowBreak{display:block}
+}
+@media(pointer:coarse) and (orientation:landscape){
+  #tower{left:calc(env(safe-area-inset-left) + 21px);right:auto;top:calc(env(safe-area-inset-top) + 101px);height:clamp(125px,43dvh,245px)}
+}
+#bittuWindow{position:fixed;pointer-events:none;top:0;left:4%;width:25%;height:50%;z-index:4;background:#22394f;border:9px solid #22394f;border-bottom-width:18px;outline:3px solid #131923;will-change:transform;box-shadow:0 6px 0 #101724}
+#bittuWindow img{display:block;object-fit:cover;width:100%;height:100%;outline:3px solid #131923}
+#bittuWindow[hidden]{display:none}
+#soundSwitch{position:fixed;z-index:32;top:calc(env(safe-area-inset-top) + max(74px,var(--lifeHeight,80px) * .83));left:calc(env(safe-area-inset-left) + 20px);width:44px;height:44px;background:none;border:0;box-shadow:none;color:#b4c6d3;cursor:pointer;filter:drop-shadow(0 1px 2px #101724)}
+#soundSwitch svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#soundSwitch[aria-pressed="true"] .waves,#soundSwitch[aria-pressed="false"] .cross{display:none}
+#soundSwitch:focus-visible,#creditsLink:focus-visible{outline:2px solid #f5f0e3}
+#creditsLink{position:fixed;z-index:22;left:50%;transform:translateX(-50%);bottom:max(1%,env(safe-area-inset-bottom));font:500 13px/1.2 system-ui,sans-serif;letter-spacing:.01em;color:#d5e2e7;padding:10px 18px;text-underline-offset:3px;text-shadow:0 1px 3px #08131f}
+body:not([data-mode]) #soundSwitch,#opening:not([hidden])~#soundSwitch{left:auto;right:max(1.6%,env(safe-area-inset-right));top:max(1.5%,env(safe-area-inset-top))}
+@media(orientation:portrait){
+ #bittuWindow{left:5%;width:90%;height:27%}
+ #soundSwitch{left:calc(env(safe-area-inset-left) + 2px);top:max(112px,calc(var(--lifeHeight) + max(54px,env(safe-area-inset-top) + 8px) - 7px))}
+ #creditsLink{bottom:max(0px,env(safe-area-inset-bottom));padding:8px 18px}
+ #opening footer{bottom:max(7%,calc(env(safe-area-inset-bottom) + 40px))}
+}
+@media(max-width:400px) and (max-height:740px) and (orientation:portrait){
+ #opening .type{top:max(5.2%,calc(env(safe-area-inset-top) + 10px))}
+ #opening p{font-size:clamp(13px,4.07vw,15.5px);margin-top:.49em}
+}
+@media(min-aspect-ratio:62/100) and (max-aspect-ratio:11/10){
+ #opening .type{top:max(4.5%,calc(env(safe-area-inset-top) + 10px));left:4.5vw}
+ #opening h1{font-size:min(10.4vw,8.5vh)}
+ #poster{object-position:79% 50%}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ #soundSwitch{left:calc(env(safe-area-inset-left) + 11px);top:calc(env(safe-area-inset-top) + 51px)}
+ #bittuWindow{width:23%;height:53%;left:9%}
+ #buttons{bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+body.storyWindow #soundSwitch{top:calc(env(safe-area-inset-top) + 10px)}
+@media(orientation:portrait){
+  body.storyWindow #soundSwitch{top:max(4px,calc(env(safe-area-inset-top) - 6px))}
+}
+@media(orientation:landscape){body.storyWindow #soundSwitch{top:calc(env(safe-area-inset-top) + var(--lifeHeight) * .86)}}
+@media(orientation:portrait) and (min-width:570px){
+ #opening p{font-size:clamp(16px,2.45vw,25px)}
+}
+#words,#rivalLine{position:fixed;z-index:6;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 6px);width:max-content;max-width:95vw;pointer-events:none;transform:translateX(-50%);text-align:center;font:600 clamp(14px,1.78vh,16px)/1.18 system-ui,sans-serif;letter-spacing:0;text-shadow:0 1px 4px #030913;color:#fff4dc;white-space:nowrap}
+#words.lucky{color:#bceaff}
+#rivalLine{font-family:Khand,sans-serif;font-size:clamp(16px,2.5vh,22px);white-space:normal}
+#buttons{position:fixed;inset:auto calc(env(safe-area-inset-right) + 28px) calc(env(safe-area-inset-bottom) + 36px) auto;display:flex;align-items:center;gap:15px;pointer-events:none;z-index:5}
+#buttons [data-act]{width:46px;height:46px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:1.45px solid #f5f0e3dd;background:#131c24;color:#f5f0e3;position:relative;border-radius:50%;pointer-events:auto;touch-action:none;cursor:pointer;box-shadow:0 2px 4px #03081360;transition:scale .08s ease-out,background-color .12s,opacity .12s;transform:none;text-shadow:none}
+#buttons [data-act][hidden],body[data-mode="roof"] #buttons [data-act]:not(#hit){display:none}
+#buttons [data-act]>*{pointer-events:none}
+#buttons #hit{background-color:#b8482a}
+#buttons .pic{display:block;width:61%;height:61%;flex-shrink:0}
+#buttons .name{font:600 11px/1 Khand,sans-serif;letter-spacing:.015em;margin-top:0}
+#buttons .name:empty{display:none}
+#buttons [data-act]:has(.name:not(:empty)) .pic{width:52%;height:52%}
+#buttons kbd{position:absolute;top:calc(100% + 6px);white-space:nowrap;font:600 13px/1.1 Khand,sans-serif;color:#f5f0e3;text-shadow:0 1px 4px black;letter-spacing:.03em}
+#buttons kbd svg{height:16px;width:12px;vertical-align:middle}
+#away kbd svg{transform:scaleX(-1)}
+#buttons .meter{position:absolute;inset:-11%;width:122%;height:122%;transform:rotate(-90deg);overflow:visible;fill:none;stroke-width:4.6;color:#f5f0e3}
+#buttons .meter circle:first-child{stroke:#0e141c}
+#buttons .meter circle+circle{stroke:var(--stroke,#f5f0e3);stroke-dasharray:var(--level,0) 100;stroke-linecap:round}
+#buttons [data-act]:not(.meterOn) .meter{display:none}
+#buttons .ready{--stroke:#aee2fc;border-color:#aee2fc;color:#aee2fc}
+#buttons #storm.ready{color:#131c24;background:#aee2fc;animation:heart 1s ease-in-out infinite}
+@keyframes heart{0%,38%,100%{scale:1}15%{scale:1.065}}
+#buttons [data-act].down{scale:.915;animation:none;color:#131c24;background:#f5f0e3}
+#buttons #hit.down{background-color:#a53621;color:#f5f0e3;scale:.955}
+#joystick{display:none;width:clamp(82px,26vw,103px);aspect-ratio:1;position:fixed;left:calc(env(safe-area-inset-left) + 22px);bottom:calc(env(safe-area-inset-bottom) + 27px);border-radius:50%;border:1.25px solid #f5f0e3a8;background:#131c2428;color:#f5f0e3be;pointer-events:none}
+#joystick svg{width:77%;height:77%}
+body[data-mode="roof"][data-finish="ready"] #buttons #hit,body[data-mode="play"][data-hint="hit"] #buttons #hit,body[data-mode="play"][data-hint="away"] #buttons #jump{background:#f5f0e3;color:#131c24;border-color:#f5f0e3;animation:breathe 1s ease-out infinite}
+body[data-hint="hit"] #buttons [data-act]:not(#hit),body[data-hint="away"] #buttons [data-act]:not(#jump){opacity:.28;animation:none}
+body[data-hint="hit"] #buttons .name,body[data-hint="away"] #buttons .name{display:none}
+body[data-hint="hit"] #buttons .pic,body[data-hint="away"] #buttons .pic{width:62%;height:62%}
+@media(pointer:coarse),(max-width:600px){
+ #buttons{width:0;height:0;inset:auto calc(env(safe-area-inset-right) + max(65px,8vw)) calc(env(safe-area-inset-bottom) + 85px) auto;--small:clamp(56px,14.88vw,58px);--big:clamp(80px,23.6vw,92px);--radius:calc(1.38 * var(--small) + 14px)}
+ #buttons [data-act]{position:absolute;width:var(--small);height:var(--small);left:calc(var(--radius)*var(--x) - var(--small)*.5);top:calc(var(--radius)*var(--y) - var(--small)*.5)}
+ #buttons #hit{width:var(--big);height:var(--big);top:calc(var(--big)*-.5);left:calc(var(--big)*-.5)}
+ #buttons .name{font-size:12px}
+ #buttons #hit .name{font-size:15px}
+ #buttons kbd{display:none}
+ body[data-mode="play"] #joystick{display:grid;place-items:center}
+ #tower{max-height:calc(76dvh - 220px)}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ #buttons{right:calc(env(safe-area-inset-right) + 67px);bottom:calc(env(safe-area-inset-bottom) + 79px);--big:82px;--small:54px}
+ #joystick{width:80px;left:calc(env(safe-area-inset-left) + 46px);bottom:calc(env(safe-area-inset-bottom) + 18px)}
+ #tower{max-height:calc(100dvh - 157px)}
+}
+@media(prefers-reduced-motion:reduce){#buttons [data-act]{animation:none!important;transition:none}}
+
+
+@media(orientation:portrait){#words{bottom:calc(env(safe-area-inset-bottom) + 222px);max-width:86vw;white-space:normal}}
+</style></head><body>
+<section id="opening" role="button" tabindex="0" aria-label="Start Paanch Minute with sound">
+<picture><source media="(max-aspect-ratio:6199/10000)" srcset="art/film/poster-tall.jpg"><img src="art/film/poster.jpg" id="poster" alt="" fetchpriority="high" draggable="false"></picture>
+<div class="type"><h1>PAANCH MINUTE</h1><p>Lucky took your little brother.<br class="narrowBreak"> He is on floor 50.<br>In five minutes the last light goes out.</p></div>
+<footer><span><span class="click">Click. Sound on.</span><span class="tap">Tap. Sound on.</span></span><span><span class="click">WASD and mouse</span><span class="tap">Left thumb moves.<br>Right thumb fights.</span></span></footer>
+<a id="creditsLink" href="credits.html" target="_blank" rel="noopener">Credits</a>
+<video id="intro" hidden playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback></video>
+</section>
+<button id="soundSwitch" type="button" aria-pressed="false" aria-label="Mute sound" title="Sound (M)">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="cross" d="m16 10 5 5m0-5-5 5"/></svg></button>
+<div id="bittuWindow" hidden></div>
+<div id="rivalLine" hidden role="status"></div>
+<canvas id="cutin" hidden aria-hidden="true"></canvas><div id="words" hidden role="status"><span></span><small></small></div>
+<span id="lesson" hidden aria-hidden="true"></span>
+<script>
+// Available before the larger scripts parse, including on a slow first visit.
+// The first input belongs exclusively to the poster, the next to skip.
+window.yardEntry=(()=>{
+  const cover=document.getElementById('opening'),video=document.getElementById('intro');
+  const films={wide:'art/film/intro.mp4',tall:'art/film/intro-tall.mp4'};
+  const endings={wide:'art/film/outro.mp4',tall:'art/film/outro-tall.mp4'};
+  let skipped=false,phase='poster',startGame=null,openAudio=null,context=null,done=null,watch=0,serial=0;
+  const source=list=>list[innerHeight>innerWidth?'tall':'wide'];
+  const switcher=document.getElementById('soundSwitch'),setting='pm-sound-off';
+  let muted=false;
+  try{muted=localStorage.getItem(setting)==='1'}catch{}
+  function applySound(){
+    video.muted=muted;
+    switcher.setAttribute('aria-pressed',String(muted));
+    switcher.setAttribute('aria-label',muted?'Turn sound on':'Mute sound');
+    const audio=muted?'Sound off.':'Sound on.';
+    cover.querySelector('footer .click').textContent='Click. '+audio;
+    cover.querySelector('footer .tap').textContent='Tap. '+audio;
+    window.dispatchEvent(new Event('yard-sound'));
+  }
+  function toggle(){
+    muted=!muted;try{localStorage.setItem(setting,muted?'1':'0')}catch{}
+    applySound();
+  }
+  applySound();
+  switcher.addEventListener('click',ev=>{ev.preventDefault();toggle();switcher.blur()});
+  window.addEventListener('keydown',ev=>{
+    if(ev.code!=='KeyM'||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+    ev.preventDefault();ev.stopImmediatePropagation();if(!ev.repeat)toggle();
+  },true);
+  // Fetch just the active aspect ratio. Keep the direct file available
+  // for an immediate play gesture and use the complete blob on iOS.
+  const urls=new Map(),pending=new Set();
+  const resolved=src=>urls.get(src)||src;
+  async function cache(src){
+    if(location.protocol==='file:'||urls.has(src)||pending.has(src))return;
+    pending.add(src);
+    try{
+      const res=await fetch(src,{priority:'low'});
+      if(!res.ok||res.status===206)return;
+      const blob=await res.blob();if(!blob.size)return;
+      urls.set(src,URL.createObjectURL(blob.type==='video/mp4'?blob:blob.slice(0,blob.size,'video/mp4')));
+    }catch{}finally{pending.delete(src)}
+  }
+  function warm(){cache(source(films));cache(source(endings))}
+  const picture=document.getElementById('poster');
+  Promise.resolve(picture.decode?.()).catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(warm)));
+  window.addEventListener('orientationchange',()=>setTimeout(warm,220));
+  window.addEventListener('pagehide',e=>{if(!e.persisted)for(const url of urls.values())URL.revokeObjectURL(url)});
+  const showing=()=>phase==='film'||phase==='outro';
+  const enter=()=>{
+    if(phase!=='ready'||!startGame)return;
+    window.removeEventListener('pointerup',input,true);
+    phase='play';cover.hidden=true;startGame(skipped);
+  };
+  function finish(){
+    if(!showing())return;
+    const last=phase==='outro',next=done;done=null;serial++;
+    if(!last)skipped=!video.ended;
+    phase=last?'play':'ready';clearTimeout(watch);
+    video.onended=video.onerror=video.onplaying=video.ontimeupdate=video.onwaiting=null;
+    video.pause();video.hidden=true;video.removeAttribute('src');video.load();
+    cover.classList.remove('running');
+    if(last){
+      window.removeEventListener('pointerup',input,true);
+      cover.hidden=true;next?.()
+    }else enter();
+  }
+  function use(src){
+    src=resolved(src);if(video.getAttribute('src')===src)return;
+    video.preload='auto';video.src=src;video.load();
+  }
+  function play(){
+    const ticket=serial;
+    try{video.play()?.catch(()=>{if(ticket===serial&&!document.hidden)finish()})}catch{finish()}
+  }
+  function show(last,callback){
+    phase=last?'outro':'film';done=callback;serial++;
+    if(last)window.addEventListener('pointerup',input,{capture:true,passive:false});
+    cover.hidden=false;cover.classList.toggle('running',last);
+    const src=source(last?endings:films);
+    if(!src){finish();return}
+    use(src);
+    if(video.error){finish();return}
+    video.hidden=false;video.style.opacity='0';
+    let progress=-1;
+    function arm(){
+      clearTimeout(watch);
+      if(!document.hidden)watch=setTimeout(finish,4000);
+    }
+    video.onended=video.onerror=finish;
+    video.onplaying=()=>{cover.classList.add('running');video.style.opacity='1';arm()};
+    video.ontimeupdate=()=>{if(video.currentTime>progress){progress=video.currentTime;arm()}};
+    arm();play();
+  }
+  function input(ev){
+    if(ev.target?.closest?.('#soundSwitch,#creditsLink')){
+      if(ev.type!=='keydown'||['Space','Enter'].includes(ev.code))ev.stopImmediatePropagation();
+      return;
+    }
+    if(phase==='play')return;
+    ev.stopImmediatePropagation();
+    // Touch and pen activate media on release. Consume exactly one edge
+    // of each gesture, so the starting tap cannot also skip the film.
+    const mouse=ev.pointerType==='mouse';
+    if(ev.repeat||ev.isPrimary===false||ev.type==='pointerdown'&&!mouse||ev.type==='pointerup'&&mouse)return;
+    if(showing()){ev.preventDefault();if(phase==='film'&&video.currentTime<.8)return;finish();return}
+    if(phase!=='poster'||ev.metaKey||ev.ctrlKey||ev.altKey||ev.type==='pointerdown'&&ev.button!==0)return;
+    ev.preventDefault();
+    // Request playback synchronously, while this gesture is active.
+    show(false,null);
+    if(openAudio)openAudio();
+    else{
+      const C=window.AudioContext||window.webkitAudioContext;
+      if(C)try{context=new C({latencyHint:'interactive'});context.resume().catch(()=>{})}catch{}
+    }
+  }
+  window.addEventListener('pointerup',input,{capture:true,passive:false});
+  window.addEventListener('pointerdown',input,{capture:true,passive:false});
+  window.addEventListener('keydown',input,true);
+  document.addEventListener('visibilitychange',()=>{
+    if(!showing())return;
+    clearTimeout(watch);
+    if(document.hidden)video.pause();else{watch=setTimeout(finish,4000);play()}
+  });
+  return {
+    get phase(){return phase},get muted(){return muted},
+    audio(fn){openAudio=()=>fn(context);if(phase!=='poster')openAudio()},
+    ready(fn){
+      startGame=fn;enter();
+      if(location.protocol==='file:'&&phase==='poster')use(source(films));
+    },
+    primeEnd(){if(phase==='play')use(source(endings))},
+    playEnd(fn){if(phase==='play')show(true,fn)}
+  };
+})();
+</script>
+<canvas id="yard" aria-label="Run with WASD or arrows. Click, J or Enter to hit. Space to jump, Shift to boost, E for skill, Q for storm."></canvas>
+<div id="darkRise"></div>
+<svg id="lives" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" role="group" aria-label="Fight progress">
+ <g id="amanLife"></g><g id="rivalLife"></g><g id="topFloor" aria-label="Floor"><text id="count">1</text><text id="riseBy"></text><text id="ceiling">/50</text></g>
+</svg>
+<div id="tower" aria-hidden="true"><canvas width="78" height="900"></canvas><i id="dark"></i><i id="best"></i><i id="lift"></i></div>
+<div id="lowlight"></div><div id="veil"><i id="mouth"></i></div>
+<div id="result"><small id="luckyTime"></small><canvas id="chalk" aria-hidden="true"></canvas><div id="lossEyes" aria-hidden="true"></div><span class="loss">The dark got you.</span><strong></strong><span class="loss" id="high"></span><button type="button">Ek aur?</button><span class="loss" id="againHint"></span></div>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<!-- One hand: 64 x 64 field, colour = currentColor, round caps and joins, limbs 6.5 to 7.5, loose lines 5, gaps 2.8. -->
+<symbol id="i-attack" viewBox="0 0 64 64"><g transform="rotate(-12 32 34)" fill="currentColor"><rect x="7" y="12" width="11.500" height="21.500" rx="4.800"/><rect x="21.200" y="7.500" width="11.800" height="26" rx="4.800"/><rect x="35.800" y="8.500" width="11.500" height="25" rx="4.800"/><rect x="50" y="13" width="9.500" height="20.500" rx="4.400"/>
+<path d="M12.300 36.300H35a5.300 5.300 0 0 1 0 10.600H12.300a5.300 5.300 0 0 1 0-10.600z"/><path d="M43.200 36.300h16.300c0 9.500-3.500 15-9.500 18.700v5a2.500 2.500 0 0 1-2.500 2.500H23.500A2.500 2.500 0 0 1 21 60v-5c-2.600-1.300-4.700-3-6.300-5.300H35c5 0 8.700-5 8.200-13.400z"/></g></symbol>
+<symbol id="i-jump" viewBox="0 0 64 64"><circle cx="34" cy="9.500" r="6.500" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="7.500" d="M33 22 31 33"/><path stroke-width="6.500" d="M33 22 45 17 50 6M32 22 21 19 15 8M31 33 43 32 42 43M30 34 21 41 11 39"/><path stroke-width="5" d="M20 53v5M32 50v10M44 53v5"/></g></symbol>
+<symbol id="i-boost" viewBox="0 0 64 64"><circle cx="45.500" cy="11" r="6.500" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="7.500" d="M40 23 33 37"/><path stroke-width="6.500" d="M40 23 48 31 58 28M39 23 28 21 22 29M33 37 44 43 41 57M32 38 26 49 13 50"/><path stroke-width="5" d="M5 18h13M4 37h15"/></g></symbol>
+<symbol id="i-skill" viewBox="0 0 64 64"><path fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M38 5 13 36h16l-6 23 29-34H35z"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="m9 21 7-7M48 50l7-7"/></symbol>
+<symbol id="i-big" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="13" rx="25" ry="7"/><path d="M14 28.500c9 5.500 28 5 37-1"/><path d="M21 40.500c7 3.500 17 3 24-1.500"/><path d="M40 50c-3 4.500-7 7.500-13 9"/></g></symbol>
+<symbol id="i-mouse" viewBox="0 0 24 32"><path fill="none" stroke="currentColor" stroke-width="2.600" d="M3 12a9 9 0 0 1 18 0v8a9 9 0 0 1-18 0z"/><path fill="currentColor" d="M11 3.500V14H3.500v-2.500A8 8 0 0 1 11 3.500z"/></symbol>
+<symbol id="i-move" viewBox="0 0 64 64"><circle cx="32" cy="32" r="10" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="m26 10 6-6 6 6M26 54l6 6 6-6M10 26l-6 6 6 6M54 26l6 6-6 6"/></symbol>
+</svg>
+<div id="buttons"><div id="joystick"><svg viewBox="0 0 64 64"><use href="#i-move"/></svg></div><button id="storm" type="button" aria-label="Storm" data-act="storm" style="--x:0.25038;--y:-0.96815" hidden><svg class="pic" viewBox="0 0 64 64"><use href="#i-big"/></svg><span class="name"></span><svg class="meter" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><kbd>Q</kbd></button>
+<button id="skill" type="button" aria-label="Skill" data-act="skill" style="--x:-0.46947;--y:-0.88295" hidden><svg class="pic" viewBox="0 0 64 64"><use href="#i-skill"/></svg><span class="name"></span><svg class="meter" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><kbd>E</kbd></button>
+<button id="jump" type="button" aria-label="Jump" data-act="jump" style="--x:-0.94264;--y:-0.33381"><svg class="pic" viewBox="0 0 64 64"><use href="#i-jump"/></svg><span class="name"></span><svg class="meter" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><kbd>SPACE</kbd></button>
+<button id="away" type="button" aria-label="Boost" data-act="boost" style="--x:-0.92050;--y:0.39073"><svg class="pic" viewBox="0 0 64 64"><use href="#i-boost"/></svg><span class="name"></span><svg class="meter" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><kbd><svg viewBox="0 0 24 32"><use href="#i-mouse"/></svg></kbd></button>
+<button id="hit" type="button" aria-label="Attack" data-act="attack" style="--x:1.00000;--y:-0.00000"><svg class="pic" viewBox="0 0 64 64"><use href="#i-attack"/></svg><span class="name"></span><svg class="meter" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><kbd><svg viewBox="0 0 24 32"><use href="#i-mouse"/></svg></kbd></button>
+</div>
+<script defer src="vendor/three.min.js"></script><script defer src="art/materials.js"></script>
+<script defer src="rules.js"></script><script defer src="simulation.js"></script><script defer src="duel.js"></script>
+<script defer src="evening.js"></script><script defer src="ink.js"></script><script defer src="shopkeeper.js"></script><script defer src="actors.js"></script>
+<script defer src="courtyard.js"></script><script defer src="laugher.js"></script><script defer src="aman.js"></script>
+<script defer src="ascent.js"></script><script defer src="climb-world.js"></script><script defer src="takes.js"></script><script defer src="art/takes.js"></script><script defer src="climb-audio.js"></script>
+<script defer src="climb-camera.js"></script><script defer src="free-fight.js"></script>
+<script defer src="knot.js"></script><script defer src="climb-powers.js"></script><script defer src="art/sound/climb/rule.js"></script><script defer src="climb-drama.js"></script><script defer src="climb-lucky.js"></script><script defer src="climb-finale.js"></script><script defer src="climb-input.js"></script><script defer src="climb.js"></script></body></html>
