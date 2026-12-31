@@ -3,8 +3,8 @@
 // Bearings are measured from the live line of attack.
 const CLIMB_SHOTS={
   launch:{wide:[13,0,5,66,0],phone:[15,0,5,70,0],duration:1.2,world:1,hero:1},
-  normal:{wide:[4.5,.8,.9,50,0],phone:[8,.8,1.2,66,0],ease:.5,world:1,hero:1},
-  white:{wide:[8.2,.8,3.2,60,0],phone:[9.5,.8,3.4,66,0],ease:.25,world:1,hero:1},
+  normal:{wide:[6.7,.7,2.35,53,0],phone:[9.8,.6,2.7,66,0],ease:.5,world:1,hero:1},
+  white:{wide:[8.9,.7,3.5,60,0],phone:[10.6,.6,3.6,66,0],ease:.25,world:1,hero:1},
   heavy:{wide:[5.5,0,.5,46,78],phone:[6.5,0,.5,60,30],duration:.30,world:1,hero:1},
   finisher:{wide:[3.7,0,1.5,46,64],phone:[5.6,0,1.5,58,36]},
   slip:{wide:[3.15,.6,1.24,51,41],phone:[5.25,.45,1.41,65,28],duration:.60,world:.2,hero:.45}

@@ -603,7 +603,7 @@ const Laugher=(()=>{
         float nib=clamp(15./gl_Position.w,.9,2.6)*windowSize.y/720.*(.72+.5*abs(sin(dot(position,vec3(2.1,3.7,1.9)))));
         gl_Position.xy+=(-stroke*pen*nib)*outwards/max(.42,length(outwards))*2.*gl_Position.w/windowSize;
         gl_Position.z+=.000019*gl_Position.w;
-        lighting=vec4(0.,0.,0.,-1.);
+        lighting=vec4(smoothstep(.30,.72,n.y),0.,0.,-1.);
         return;
       }
       float wide=step(windowSize.y,windowSize.x);
@@ -689,7 +689,7 @@ const Laugher=(()=>{
       uniform sampler2D pores;
     #endif
     void main(){
-      if(lighting.w<0.){gl_FragColor=vec4(flat2>.5?vec3(.102):vec3(.071,.082,.118),1.);return;}
+      if(lighting.w<0.){gl_FragColor=vec4(flat2>.5?vec3(.102):mix(vec3(.071,.082,.118),vec3(.56,.76,.92),lighting.x),1.);return;}
       if(flat2>.5&&surface.b>.961&&surface.g>.846){gl_FragColor=vec4(vec3(.102),1.);return;}
       if(surface.b>.961&&surface.g>.846){
         vec3 milk=surface;
@@ -700,8 +700,8 @@ const Laugher=(()=>{
         gl_FragColor=vec4(milk,1.);return;
       }
       float sun=lighting.x,moon=lighting.y,lamp=lighting.z,slope=lighting.w;
-      vec3 lit=surface*vec3(.921,.955,.988);
-      vec3 shade=shadow*vec3(.921,.94,.94)+vec3(.006,.013,.026);
+      vec3 lit=surface*vec3(1.05,1.08,1.10);
+      vec3 shade=shadow*vec3(1.03,1.07,1.10)+vec3(.012,.030,.055);
       float cut=max(fwidth(sun)*.8,.0015);
       vec3 paint=mix(shade,lit,smoothstep(.214-cut,.214+cut,sun));
       float ink=smoothstep(.13,.29,max(surface.r,surface.g));
@@ -766,6 +766,7 @@ const Laugher=(()=>{
         float w=max(fwidth(l),.004),coat=.5*smoothstep(.24-w,.24+w,l)+.5*smoothstep(.5-w,.5+w,l);
         paint=mix(paint,surface*vec3(1.72,.92,.42)+vec3(.15,.045,0.),.62*coat*strikeLight);
       }
+      paint=mix(paint,vec3(.60,.79,.94),.72*smoothstep(-.02,.03,pane.z-.36-2.3*slope));
       if(flat2>.5)paint=flat2>1.5?vec3(224.,105.,58.)/255.:vec3(245.,240.,227.)/255.;
       gl_FragColor=vec4(paint,1.);
     }`;

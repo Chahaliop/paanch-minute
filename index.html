@@ -16,7 +16,7 @@
 <link rel="preload" href="art/film/poster-tall.jpg" media="(max-aspect-ratio:6199/10000)" as="image" fetchpriority="high">
 <title>Paanch Minute</title>
 <style>
-@font-face{font-family:Khand;src:url(vendor/Khand-SemiBold.ttf) format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:Khand;src:url(vendor/DMSans-quiet.ttf) format('truetype');font-weight:600;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body,canvas{height:100%;width:100%;display:block;overflow:hidden;overscroll-behavior:none}
 body{background:#0c191e;color:#f5f0e3;font:600 1rem/1 Khand,sans-serif}
@@ -207,10 +207,15 @@ body[data-hint="hit"] #buttons .pic,body[data-hint="away"] #buttons .pic{width:6
 
 
 @media(orientation:portrait){#words{bottom:calc(env(safe-area-inset-bottom) + 222px);max-width:86vw;white-space:normal}}
+#opening h1{font-size:min(6.7vw,12.4vh);line-height:1;letter-spacing:-.028em;word-spacing:0}
+#opening p{font:600 min(2.05vw,3.9vh)/1.42 Khand,sans-serif;letter-spacing:0;white-space:nowrap;margin-top:.7em;color:#f5f0e3}
+@media(min-aspect-ratio:18/10){#poster{object-position:50% 6%}#opening .type{top:max(6.5%,calc(env(safe-area-inset-top) + 14px))}}
+@media(orientation:portrait){#opening h1{font-size:15.2vw}#opening p{font-size:5.35vw;margin-top:.75em}#opening .type{left:7vw;top:max(9%,calc(env(safe-area-inset-top) + 24px))}}
+@media(pointer:fine) and (min-width:601px){#buttons .name{font-size:9.4px}}
 </style></head><body>
 <section id="opening" role="button" tabindex="0" aria-label="Start Paanch Minute with sound">
 <picture><source media="(max-aspect-ratio:6199/10000)" srcset="art/film/poster-tall.jpg"><img src="art/film/poster.jpg" id="poster" alt="" fetchpriority="high" draggable="false"></picture>
-<div class="type"><h1>PAANCH MINUTE</h1><p>Lucky took your little brother.<br class="narrowBreak"> He is on floor 50.<br>In five minutes the last light goes out.</p></div>
+<div class="type"><h1>Paanch Minute</h1><p>Lucky took your little brother to floor 50.<br>Every punch lifts you up.<br class="narrowBreak"> You have five minutes.</p></div>
 <footer><span><span class="click">Click. Sound on.</span><span class="tap">Tap. Sound on.</span></span><span><span class="click">WASD and mouse</span><span class="tap">Left thumb moves.<br>Right thumb fights.</span></span></footer>
 <a id="creditsLink" href="credits.html" target="_blank" rel="noopener">Credits</a>
 <video id="intro" hidden playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback></video>

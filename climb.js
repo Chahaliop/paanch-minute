@@ -492,18 +492,18 @@ class PaintedBodies {
 // held on twos, so a paused hit never sends the debris on ahead of it.
 class StrikePaint {
  constructor(s){
-  this.s=s;this.parts=[];this.blow=[];this.prev=null;this.lastLight=-5;this.sequence=0;
+  this.s=s;this.parts=[];this.blow=[];this.lights=[];this.lightPoint=V3();this.prev=null;this.lastLight=-5;this.sequence=0;
   this.pos=V3();this.right=V3();this.up=V3();this.out=V3();
   this.x=V3();this.y=V3();this.dir=V3();this.from=V3();this.to=V3();
   this.center={value:V3()};this.strength={value:0};
   for(const u of [s.court.u,s.man.mesh.material.uniforms,s.giant.mesh.material.uniforms]){
    u.strikeAt=this.center;u.strikeLight=this.strength;
   }
-  const geo=new THREE.BufferGeometry(),count=230*90;
+  const geo=new THREE.BufferGeometry(),count=230*90+8*42;
   this.xyz=new THREE.Float32BufferAttribute(new Float32Array(3*count),3);
   this.rgba=new THREE.Float32BufferAttribute(new Float32Array(4*count),4);
   geo.setAttribute('position',this.xyz);geo.setAttribute('paint',this.rgba);
-  const mat=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,depthWrite:false,
+  const mat=new THREE.ShaderMaterial({transparent:true,premultipliedAlpha:true,side:THREE.DoubleSide,depthWrite:false,
    vertexShader:'attribute vec4 paint;varying vec4 ink;void main(){ink=paint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'varying vec4 ink;void main(){gl_FragColor=ink;}'});
   const mesh=this.mesh=new THREE.Mesh(geo,mat);
@@ -516,7 +516,7 @@ class StrikePaint {
  react(g,e){
   const hit=g.lastImpact;
   if(g.duel!==this.duel||this.at>g.clock){
-   this.duel=g.duel;this.prev=null;this.sequence=0;this.parts.length=this.blow.length=0;this.lastLight=-5;this.fresh=null;
+   this.duel=g.duel;this.prev=null;this.sequence=0;this.parts.length=this.blow.length=this.lights.length=0;this.lastLight=-5;this.fresh=null;
   }
   this.at=g.clock;
   if(hit&&hit!==this.prev&&!g.visitor){
@@ -579,6 +579,7 @@ class StrikePaint {
  rnd(){return (this.seed=this.seed*16807%2147483647)/2147483647}
  burst(g,h,m,r){
   const rig=this.s.giant,H=rig.head[0],at=r.hit.smash||r.hit.held?h.handR.clone():r.hit.stage===2?h.handL.clone().lerp(h.handR,.5):(r.hit.stage?h.handR:h.handL).clone();
+  this.lights.push({pos:at,start:this.now,radius:r.heavy?1.25:.85});
   this.seed=r.id*7621+479;const rand=()=>this.rnd(),v=V3(),theta=r.hit.angle||0,hot=r.open;
   const scatter=(kind,n,size,color,speed,ground=true)=>{
    for(let i=0;i<n;i++){
@@ -628,7 +629,46 @@ class StrikePaint {
  vertex(c,a,u,v,z=0){
   const p=this.pos,x=this.x,y=this.y,f=this.out,i=this.i++;
   this.xyz.setXYZ(i,p.x+u*x.x+v*y.x+z*f.x,p.y+u*x.y+v*y.y+z*f.y,p.z+u*x.z+v*y.z+z*f.z);
-  this.rgba.setXYZW(i,(c>>16)/255,((c>>8)&255)/255,(c&255)/255,a);
+  this.rgba.setXYZW(i,(c>>16)*a/255,((c>>8)&255)*a/255,(c&255)*a/255,a);
+ }
+ // In premultiplied mode a zero-alpha vertex adds light without covering ink.
+ glow(point,color,radius,energy,behind){
+  if(energy<=0||this.i+42>this.xyz.count)return;
+  const p=this.pos,axis=this.dir.copy(point).sub(this.eye).normalize();
+  p.copy(point).addScaledVector(axis,behind);
+  this.x.copy(this.right);this.y.copy(this.up);
+  const k=energy/255,red=(color>>16)*k,green=((color>>8)&255)*k,blue=(color&255)*k;
+  let x=radius,y=0;
+  for(let j=1;j<=14;j++){
+   const angle=j*2*Math.PI/14;
+   this.xyz.setXYZ(this.i,p.x,p.y,p.z);this.rgba.setXYZW(this.i++,red,green,blue,0);
+   this.vertex(0,0,x,y);
+   x=radius*Math.cos(angle);y=radius*Math.sin(angle);
+   this.vertex(0,0,x,y);
+  }
+ }
+ lighting(g,h,m,rig){
+  let keep=0;
+  const visible=!g.visitor&&!g.wideShot&&!this.s.ink.two;
+  for(const v of this.lights){
+   const t=(g.time-v.start)/.32;
+   if(t<0||t>=1)continue;
+   this.lights[keep++]=v;
+   if(visible)this.glow(v.pos,0xffa04a,v.radius*(.75+.5*t),.72*(1-t),.16);
+  }
+  this.lights.length=keep;
+  if(!visible)return;
+  let head=0,back=0;
+  for(const a of this.parts){
+   if(a.kind!=='flame'&&a.kind!=='brush')continue;
+   const u=(g.time-a.start)/a.duration;
+   if(u<0||u>=1)continue;
+   if(a.kind==='flame'&&a.owner===rig.kind&&!rig.bare)head=Math.max(head,1-ramp(u,.64,1));
+   if(a.kind==='brush')back=Math.max(back,1-ramp(u,.42,1));
+  }
+  if(head)this.glow(this.lightPoint.setFromMatrixPosition(rig.bones[rig.head[0]]),0xff7a2a,2.3,.68*head,.9);
+  if(back)this.glow(this.lightPoint.copy(h.waist).lerp(h.head,.42),0xff8a35,1.15,.6*back,.5);
+  if(g.action?.id==='storm')this.glow(this.lightPoint.copy(m.waist).lerp(m.mouth,.5),0x62bdff,8,.74,9);
  }
  stamp(shape,c,opacity,w,l,edge=1){
   const list=this.curves[shape];
@@ -669,6 +709,7 @@ class StrikePaint {
   this.up.setFromMatrixColumn(el,1).transformDirection(inv);
   this.out.setFromMatrixColumn(el,2).transformDirection(inv);
   const eye=this.eye??=V3();eye.copy(camera.position).applyMatrix4(inv);
+  this.lighting(g,h,m,rig);
   const protect=g.duel.e.open&&!rig.bare,ray=this.ray??=V3(),len=ray.copy(m.mouth).sub(eye).length();
   ray.normalize();
   const A=this.pos,X=this.x,Y=this.y,D=this.dir;
@@ -840,7 +881,7 @@ class ClimbStage{
       this.yard.follow(g);this.renderer.render(this.scene,c);this.shots.at=-100;return;
     }
     this.platform.visible=true;
-    if(this.sky)this.sky.visible=!g.torn;
+    if(this.sky)this.sky.visible=false;
     if(this.tree)this.tree.visible=g.wallFall<1;
     this.yard.follow(g);
     const slam=g.smashed,drop=slam?g.time-slam.at:2;

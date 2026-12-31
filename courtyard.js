@@ -257,7 +257,7 @@ const Courtyard=(()=>{
       float shade=max(step(.1,eStrength)*castFigure(enemy.xy,8.5),step(.25,hStrength)*castFigure(hero.xy,1.7));
       if(shade>.5)return pigment*.6;
       if(cell.x>=0.&&cell.x<5.&&story<53.&&bank<3.&&offAt>dark&&max(q.x,q.y)<1.45&&min(q.x,q.y)>.091)
-        pigment*=vec3(1.78,1.27,.77);
+        pigment*=vec3(2.30,1.52,.80);
       return pigment;
     }
     uniform vec3 splitA,splitB,bootL,bootR,drill;
@@ -366,6 +366,7 @@ const Courtyard=(()=>{
       float veil=.49+.24*texture2D(grain,at.xz*.147).r;
       float side=smoothstep(3.43,6.34,abs(at.x));
       vec3 pigment=mix(c,vec3(.213,.279,.377),fog*veil+side*.081);
+      if(k<2.5)pigment*=vec3(1.16,1.22,1.27);
       if(wallFall>0.&&wideCourt>.5&&k<2.5)pigment=roomCast(pigment);
       finish(pigment);
     }`;

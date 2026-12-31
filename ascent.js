@@ -140,9 +140,31 @@ const Ascent=(()=>{
   `;
   function sky(stage){
     const b=new Clay();
+    if(stage.onLift){
+      const image=new Image();
+      image.decoding='async';
+      stage.u.paintedSky={value:stage.u.brush.value};
+      stage.u.cloudReady={value:0};
+      image.onload=()=>{
+        if(stage.disposed)return;
+        const map=new T.Texture(image);
+        map.wrapS=T.RepeatWrapping;map.generateMipmaps=false;map.minFilter=T.LinearFilter;map.needsUpdate=true;
+        stage.textures.push(map);
+        stage.u.paintedSky.value=map;stage.u.cloudReady.value=1;
+      };
+      // Browsers do not allow a file: image as the source for a WebGL texture.
+      if(location.protocol==='file:'){
+        const file=document.createElement('script');
+        file.src='art/film/sky-file.js';
+        file.onload=()=>{image.src=window.pmLocalClouds;delete window.pmLocalClouds;file.remove()};
+        document.head.appendChild(file);
+      }else image.src='art/film/sky.webp';
+    }
     b.tile(-1,-1,0,2,2,0xffffff);
     const m=b.mesh(stage.root,"wind above the roofs",common+`
       uniform float onLift,climb,storey;
+      uniform sampler2D paintedSky;
+      uniform float cloudReady;
       float dice(vec2 key){
         vec3 h=fract(vec3(key.xyx)*vec3(.1071,.1133,.1019));
         h+=dot(h,h.yzx+23.56);return fract((h.x+h.y)*h.z);
@@ -157,21 +179,17 @@ const Ascent=(()=>{
         return mix(ink,vec3(128.,85.,47.)/255.,lit);
       }
       vec3 night(vec3 r){
-        float az=atan(r.z,r.x+.00001)/6.2831853+.5,h=r.y;
-        // Sample the dome in world space so neither the azimuth seam nor
-        // a pinwheel appears when a hammer points the camera straight up.
-        float wind=smoothstep(28.,33.,storey),dawn=smoothstep(36.,48.,storey);
-        vec2 st=vec2(r.x*.79-r.z*.61,r.z*.82+r.x*.35+h*1.64);
-        vec2 uv=vec2(st.x*.36*(1.-.53*wind)-(.004+wind*.007)*.4*clock,st.y*.62*(1.+wind*.51));
-        vec4 marks=texture2D(brush,uv);
-        float grain=.80*marks.r+.20*texture2D(brush,uv*vec2(2.11,3.31)).g;
-        float cut=.39+.24*smoothstep(1.,20.,storey)-.13*wind;
-        float edge=max(.008,fwidth(grain-cut));
-        vec3 paint=mix(vec3(15.,29.,55.),vec3(20.,37.,68.),smoothstep(-edge,edge,grain-cut));
-        paint=mix(paint,mix(vec3(25.,44.,78.),vec3(33.,53.,88.),wind),smoothstep(.12-edge,.12+edge,grain-cut));
-        if(h<.061+.009*marks.g&&h>-.04&&dawn>0.)paint=mix(paint,vec3(163.,107.,77.),dawn);
+        if(cloudReady<.5)return vec3(18.,58.,104.)/255.;
+        float az=atan(r.z,r.x+.00001)/6.2831853+.5,h=clamp(r.y,-1.,1.);
+        float drift=.0007*clock;
+        vec3 horizon=texture2D(paintedSky,vec2(az-drift,asin(h)*.716+.025)).rgb;
+        vec3 overhead=texture2D(paintedSky,vec2(.12+.16*r.x-drift,.5+.7*r.z)).rgb;
+        vec3 sky=mix(horizon,overhead,smoothstep(.80,.95,h));
+        sky*=.98+vec3(.62,.46,.34)*(1.-smoothstep(.1,1.35,distance(r,vec3(0.,.42,-.9))));
+        float dawn=smoothstep(36.,48.,storey)*(1.-smoothstep(-.02,.15,h));
+        vec3 newSky=mix(sky,vec3(163.,107.,77.)/255.,dawn);
         float fall=clamp(climb/212.,0.,1.);
-        vec3 c=roofs(paint/255.,az,h,mix(.135,-.006,fall),128.,13.,vec3(16.,30.,57.)/255.);
+        vec3 c=roofs(newSky,az,h,mix(.135,-.006,fall),128.,13.,vec3(16.,30.,57.)/255.);
         return roofs(c,az,h,mix(.055,-.034,fall),86.,51.,vec3(9.,17.,35.)/255.);
       }
       void main(){
