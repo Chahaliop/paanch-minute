@@ -64,6 +64,8 @@ body[data-mode="retry"] #mouth{display:none}
 #intro{background:#000;object-fit:cover;z-index:21;pointer-events:none}
 #opening.running{background:#000}
 #opening.running>*:not(video){visibility:hidden}
+body:not([data-mode="outro"]) #opening.running::after{content:"Skip";position:absolute;z-index:22;right:max(3%,env(safe-area-inset-right));bottom:max(4.4%,calc(env(safe-area-inset-bottom) + 14px));font:600 clamp(16px,1.35vw,22px)/1 Khand,sans-serif;color:#f5f0e3;text-shadow:0 1px 3px #00131e8c;visibility:visible;pointer-events:none;animation:skipIn .3s 1s both}
+@keyframes skipIn{from{opacity:0}to{opacity:.86}}
 #lesson{position:fixed;pointer-events:none;left:0;top:0;z-index:3;color:#fffaf0;letter-spacing:.014em;font:600 clamp(25px,4.5vh,46px)/.9 Khand,sans-serif;text-shadow:0 2px 2px #081117,0 0 12px #081117fa}
 @media (pointer:coarse){
  #opening .tap{display:inline}#opening .click{display:none}
